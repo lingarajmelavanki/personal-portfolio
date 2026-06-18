@@ -1,0 +1,341 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* ============================================================
+   THEME TOKENS
+   Two ambient dark themes — both keep the "dark + glassmorphism"
+   identity from the brief, just shift the canvas hue. Toggled by
+   adding/removing `.theme-aurora` on <html> (see ThemeToggle).
+   ============================================================ */
+:root {
+  --canvas: 2 2 9;     /* Nebula — violet-black canvas */
+  --panel: 5 5 20;     /* Nebula — panel surfaces */
+}
+.theme-aurora {
+  --canvas: 2 10 18;   /* Aurora — deep cyan-black canvas */
+  --panel: 3 20 28;    /* Aurora — panel surfaces */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Custom cursor only on pointer (non-touch) devices where JS has confirmed it */
+  html.js-cursor *,
+  html.js-cursor button,
+  html.js-cursor a,
+  html.js-cursor [role="button"] {
+    cursor: none !important;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-canvas text-slate-100;
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    transition: background-color 0.4s ease;
+  }
+
+  /* Premium scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--canvas));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(to bottom, #7c3aed, #06b6d4);
+    border-radius: 99px;
+  }
+
+  /* Selection color */
+  ::selection {
+    background: rgba(124, 58, 237, 0.4);
+    color: #f1f5f9;
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid rgba(124, 58, 237, 0.8);
+    outline-offset: 3px;
+  }
+
+  /* Remove default button cursor override */
+  button, a, [role="button"] {
+    cursor: none !important;
+  }
+}
+
+@layer components {
+  /* Glass morphism */
+  .glass {
+    background: rgba(255, 255, 255, 0.025);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-strong {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .glass-card {
+    background: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(6,182,212,0.03), rgba(217,70,239,0.03));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 4px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #a78bfa 0%, #22d3ee 50%, #e879f9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-text-warm {
+    background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #ec4899 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Gradient border */
+  .gradient-border {
+    position: relative;
+    background: #020209;
+    border-radius: 12px;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4, #d946ef);
+    z-index: -1;
+  }
+
+  /* Glow utilities */
+  .glow-violet {
+    box-shadow: 0 0 24px rgba(124, 58, 237, 0.5), 0 0 64px rgba(124, 58, 237, 0.2);
+  }
+  .glow-cyan {
+    box-shadow: 0 0 24px rgba(6, 182, 212, 0.5), 0 0 64px rgba(6, 182, 212, 0.2);
+  }
+  .glow-fuchsia {
+    box-shadow: 0 0 24px rgba(217, 70, 239, 0.5), 0 0 64px rgba(217, 70, 239, 0.2);
+  }
+
+  /* Section padding */
+  .section-container {
+    @apply max-w-7xl mx-auto px-6 lg:px-12;
+  }
+
+  /* Animated gradient background for sections */
+  .section-bg-glow {
+    position: relative;
+    overflow: hidden;
+  }
+  .section-bg-glow::before {
+    content: '';
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.08) 0%, transparent 70%);
+    top: -200px;
+    right: -200px;
+    pointer-events: none;
+  }
+  .section-bg-glow::after {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.06) 0%, transparent 70%);
+    bottom: -150px;
+    left: -150px;
+    pointer-events: none;
+  }
+
+  /* Skill bar */
+  .skill-bar-fill {
+    background: linear-gradient(90deg, #7c3aed 0%, #06b6d4 100%);
+    border-radius: 99px;
+    box-shadow: 0 0 12px rgba(124, 58, 237, 0.4);
+  }
+
+  /* Button variants */
+  .btn-primary {
+    @apply relative overflow-hidden px-8 py-3 rounded-xl font-semibold text-white transition-all duration-300;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
+    box-shadow: 0 0 24px rgba(124, 58, 237, 0.3);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 0 40px rgba(124, 58, 237, 0.5), 0 8px 24px rgba(0,0,0,0.4);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    @apply relative overflow-hidden px-8 py-3 rounded-xl font-semibold transition-all duration-300;
+    background: transparent;
+    border: 1px solid rgba(124, 58, 237, 0.5);
+    color: #a78bfa;
+  }
+  .btn-outline:hover {
+    background: rgba(124, 58, 237, 0.1);
+    border-color: rgba(124, 58, 237, 0.8);
+    box-shadow: 0 0 24px rgba(124, 58, 237, 0.2);
+    transform: translateY(-2px);
+  }
+
+  /* Tag/badge */
+  .tech-tag {
+    @apply px-3 py-1 rounded-full text-xs font-medium font-mono;
+    background: rgba(124, 58, 237, 0.12);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    color: #a78bfa;
+  }
+
+  /* Shimmer effect on loading cards */
+  .shimmer {
+    background: linear-gradient(90deg, 
+      rgba(255,255,255,0.03) 0%, 
+      rgba(255,255,255,0.07) 50%, 
+      rgba(255,255,255,0.03) 100%
+    );
+    background-size: 1000px 100%;
+    animation: shimmer 2s infinite linear;
+  }
+
+  /* Noise texture overlay */
+  .noise::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+}
+
+@layer utilities {
+  /* Text stroke */
+  .text-stroke {
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.15);
+    color: transparent;
+  }
+
+  /* Gradient animation */
+  .animate-gradient {
+    background-size: 200% 200%;
+    animation: gradient-x 4s ease infinite;
+  }
+
+  /* Hide scrollbar */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Loading screen animations */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(30px); clip-path: inset(100% 0 0 0); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0% 0 0 0); }
+}
+
+@keyframes reveal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Progress bar animation */
+@keyframes progressBar {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Orbit animation for decorative elements */
+@keyframes orbit {
+  from { transform: rotate(0deg) translateX(100px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(100px) rotate(-360deg); }
+}
+
+/* Grid pattern */
+.grid-pattern {
+  background-image: 
+    linear-gradient(rgba(124, 58, 237, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 58, 237, 0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Dot pattern */
+.dot-pattern {
+  background-image: radial-gradient(circle, rgba(124, 58, 237, 0.15) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Vertical gradient fade */
+.fade-bottom {
+  mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+}
+
+/* Scrollbar for command palette */
+.cmd-scrollbar::-webkit-scrollbar { width: 4px; }
+.cmd-scrollbar::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 99px; }
+
+/* Skip to content link — accessible, visible on keyboard focus */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 1rem;
+  z-index: 10001;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #7c3aed, #06b6d4);
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.skip-link:focus {
+  left: 1rem;
+}
+
+/* Section anchor offset for fixed navbar */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
