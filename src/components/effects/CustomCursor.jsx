@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, useMotionValue, useSpring } from 'framer-motion'
 
+const INTERACTIVE_SELECTOR =
+  'a, button, [role="button"], input, textarea, select, label, [tabindex]'
+
 export default function CustomCursor() {
-  const cursorRef = useRef(null)
-  const ringRef = useRef(null)
   const [hovered, setHovered] = useState(false)
   const [clicked, setClicked] = useState(false)
   const [hidden, setHidden] = useState(false)
@@ -23,8 +24,14 @@ export default function CustomCursor() {
       mouseY.set(e.clientY)
     }
 
-    const handleHoverEnter = () => setHovered(true)
-    const handleHoverLeave = () => setHovered(false)
+    const handleMouseOver = (e) => {
+      if (e.target.closest?.(INTERACTIVE_SELECTOR)) setHovered(true)
+    }
+    const handleMouseOut = (e) => {
+      const fromInteractive = e.target.closest?.(INTERACTIVE_SELECTOR)
+      const toInteractive = e.relatedTarget?.closest?.(INTERACTIVE_SELECTOR)
+      if (fromInteractive && !toInteractive) setHovered(false)
+    }
     const handleMouseDown = () => setClicked(true)
     const handleMouseUp = () => setClicked(false)
     const handleMouseLeave = () => setHidden(true)
@@ -33,42 +40,19 @@ export default function CustomCursor() {
     window.addEventListener('mousemove', move)
     window.addEventListener('mousedown', handleMouseDown)
     window.addEventListener('mouseup', handleMouseUp)
+    document.addEventListener('mouseover', handleMouseOver)
+    document.addEventListener('mouseout', handleMouseOut)
     document.documentElement.addEventListener('mouseleave', handleMouseLeave)
     document.documentElement.addEventListener('mouseenter', handleMouseEnter)
-
-    const interactives = document.querySelectorAll(
-      'a, button, [role="button"], input, textarea, select, label, [tabindex]'
-    )
-    interactives.forEach((el) => {
-      el.addEventListener('mouseenter', handleHoverEnter)
-      el.addEventListener('mouseleave', handleHoverLeave)
-    })
-
-    // MutationObserver to handle dynamic elements
-    const observer = new MutationObserver(() => {
-      const freshInteractives = document.querySelectorAll(
-        'a, button, [role="button"], input, textarea, select, label, [tabindex]'
-      )
-      freshInteractives.forEach((el) => {
-        el.removeEventListener('mouseenter', handleHoverEnter)
-        el.removeEventListener('mouseleave', handleHoverLeave)
-        el.addEventListener('mouseenter', handleHoverEnter)
-        el.addEventListener('mouseleave', handleHoverLeave)
-      })
-    })
-    observer.observe(document.body, { childList: true, subtree: true })
 
     return () => {
       window.removeEventListener('mousemove', move)
       window.removeEventListener('mousedown', handleMouseDown)
       window.removeEventListener('mouseup', handleMouseUp)
+      document.removeEventListener('mouseover', handleMouseOver)
+      document.removeEventListener('mouseout', handleMouseOut)
       document.documentElement.removeEventListener('mouseleave', handleMouseLeave)
       document.documentElement.removeEventListener('mouseenter', handleMouseEnter)
-      interactives.forEach((el) => {
-        el.removeEventListener('mouseenter', handleHoverEnter)
-        el.removeEventListener('mouseleave', handleHoverLeave)
-      })
-      observer.disconnect()
     }
   }, [mouseX, mouseY])
 
@@ -76,7 +60,6 @@ export default function CustomCursor() {
     <>
       {/* Dot cursor */}
       <motion.div
-        ref={cursorRef}
         className="fixed top-0 left-0 z-[9999] pointer-events-none"
         style={{
           x: dotX,
@@ -99,7 +82,6 @@ export default function CustomCursor() {
 
       {/* Ring cursor */}
       <motion.div
-        ref={ringRef}
         className="fixed top-0 left-0 z-[9998] pointer-events-none"
         style={{
           x: ringX,

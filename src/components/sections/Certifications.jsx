@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Award, ExternalLink, Calendar, Filter } from 'lucide-react'
+import toast from 'react-hot-toast'
 import SectionHeader from '../ui/SectionHeader'
 import { certifications } from '../../data/portfolio'
-import { viewportOnce } from '../../utils/animations'
 
 const CATEGORY_LABELS = {
   all: 'All',
@@ -60,8 +60,14 @@ function CertCard({ cert }) {
           </span>
           <a
             href={cert.link}
-            target="_blank"
-            rel="noopener noreferrer"
+            target={cert.link !== '#' ? '_blank' : undefined}
+            rel={cert.link !== '#' ? 'noopener noreferrer' : undefined}
+            onClick={(e) => {
+              if (cert.link === '#') {
+                e.preventDefault()
+                toast('Certificate verification link coming soon.', { icon: '📜' })
+              }
+            }}
             className="flex items-center gap-1 text-[11px] font-semibold transition-colors"
             style={{ color: cert.color }}
           >

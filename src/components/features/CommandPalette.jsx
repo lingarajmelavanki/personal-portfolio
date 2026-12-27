@@ -44,9 +44,9 @@ export default function CommandPalette() {
     { group: 'Projects', label: 'Mysore Bus Tracking Application', icon: FolderGit2, keywords: 'bus tracking mysore transit routes', action: () => scrollTo('projects') },
     { group: 'Projects', label: 'Student Management System', icon: FolderGit2, keywords: 'student crud management database', action: () => scrollTo('projects') },
 
-    { group: 'Social', label: 'Open GitHub Profile', icon: Github, keywords: 'github code repos source', action: () => { window.open(personalInfo.github, '_blank'); close() } },
-    { group: 'Social', label: 'Open LinkedIn Profile', icon: Linkedin, keywords: 'linkedin connect network', action: () => { window.open(personalInfo.linkedin, '_blank'); close() } },
-    { group: 'Social', label: 'Open Twitter / X Profile', icon: Twitter, keywords: 'twitter x', action: () => { window.open(personalInfo.twitter, '_blank'); close() } },
+    { group: 'Social', label: 'Open GitHub Profile', icon: Github, keywords: 'github code repos source', action: () => { window.open(personalInfo.github, '_blank', 'noopener,noreferrer'); close() } },
+    { group: 'Social', label: 'Open LinkedIn Profile', icon: Linkedin, keywords: 'linkedin connect network', action: () => { window.open(personalInfo.linkedin, '_blank', 'noopener,noreferrer'); close() } },
+    { group: 'Social', label: 'Open Twitter / X Profile', icon: Twitter, keywords: 'twitter x', action: () => { window.open(personalInfo.twitter, '_blank', 'noopener,noreferrer'); close() } },
 
     {
       group: 'Actions', label: 'Toggle Theme (Nebula / Aurora)', icon: Sparkles, keywords: 'dark light mode theme aurora nebula',
@@ -62,7 +62,14 @@ export default function CommandPalette() {
     },
     {
       group: 'Actions', label: 'Download Resume', icon: Download, keywords: 'cv resume pdf download',
-      action: () => close(),
+      action: () => {
+        if (personalInfo.resumeUrl) {
+          window.open(personalInfo.resumeUrl, '_blank', 'noopener,noreferrer')
+        } else {
+          toast('Resume PDF coming soon — feel free to reach out via email!', { icon: '📄' })
+        }
+        close()
+      },
     },
   ], [scrollTo, toggleTheme, close])
 
@@ -89,6 +96,9 @@ export default function CommandPalette() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setIsOpen((v) => !v)
+      } else if (e.key === 'Escape' && isOpen) {
+        e.preventDefault()
+        close()
       }
     }
     const onCustomOpen = () => setIsOpen(true)
@@ -98,7 +108,7 @@ export default function CommandPalette() {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('toggle-command-palette', onCustomOpen)
     }
-  }, [])
+  }, [isOpen, close])
 
   // Lock scroll + focus input when open
   useEffect(() => {

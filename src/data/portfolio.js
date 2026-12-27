@@ -20,11 +20,12 @@ export const personalInfo = {
   twitter: 'https://twitter.com/lingaraj_dev',
   bio: `I'm a B.E. Computer Science student at Dr. Ambedkar Institute of Technology, 
   deeply passionate about building full-stack web applications that solve real problems. 
-  Currently in my 4th semester, I'm actively building projects with Node.js, Express.js, 
+  Currently in my 6th semester, I'm actively building projects with Node.js, Express.js, 
   and MySQL while sharpening my frontend skills with React. I believe in writing clean, 
   scalable code and learning through hands-on projects.`,
   shortBio: 'B.E. CS student by day, full-stack developer by passion. Building things that matter with code.',
   currentlyLearning: ['Backend Development', 'Node.js', 'Express.js', 'REST API Design'],
+  resumeUrl: '',
   availableForWork: true,
 }
 
@@ -123,9 +124,9 @@ export const projects = [
     gradient: 'from-violet-600/20 to-cyan-500/10',
     accentColor: '#7c3aed',
     tags: ['Node.js', 'Express.js', 'MySQL', 'JWT', 'REST API', 'Bootstrap 5', 'Chart.js'],
-    github: 'https://github.com/lingaraj-melavanki/car-manufacturing-system',
+    github: 'https://github.com/lingarajmelavanki/car-manufacturing-system',
     demo: '#',
-    year: '2024',
+    year: '2026',
     status: 'Completed',
     stats: [
       { label: 'API Endpoints', value: '30+' },
@@ -153,9 +154,9 @@ export const projects = [
     gradient: 'from-cyan-600/20 to-emerald-500/10',
     accentColor: '#06b6d4',
     tags: ['Node.js', 'Express.js', 'MySQL', 'WebSocket', 'JavaScript', 'CSS3'],
-    github: 'https://github.com/lingaraj-melavanki/mysore-bus-tracker',
+    github: 'https://github.com/lingarajmelavanki/mysore-bus-tracker',
     demo: '#',
-    year: '2024',
+    year: '2026',
     status: 'In Development',
     stats: [
       { label: 'Bus Routes', value: '25+' },
@@ -183,9 +184,9 @@ export const projects = [
     gradient: 'from-fuchsia-600/20 to-pink-500/10',
     accentColor: '#d946ef',
     tags: ['Node.js', 'Express.js', 'MySQL', 'HTML5', 'CSS3', 'JavaScript'],
-    github: 'https://github.com/lingaraj-melavanki/student-management',
+    github: 'https://github.com/lingarajmelavanki/student-management',
     demo: '#',
-    year: '2024',
+    year: '2025',
     status: 'Completed',
     stats: [
       { label: 'CRUD Ops', value: 'Full' },
@@ -219,7 +220,7 @@ export const timeline = [
     type: 'education',
   },
   {
-    year: '2024',
+    year: '2025',
     title: 'Web Development Fundamentals',
     subtitle: 'Self-Study + Academic Projects',
     description: 'Dived deep into HTML5, CSS3, and JavaScript. Built my first interactive web pages and learned responsive design principles with Bootstrap.',
@@ -229,7 +230,7 @@ export const timeline = [
     type: 'skill',
   },
   {
-    year: '2024',
+    year: '2025',
     title: 'Python & Data Structures',
     subtitle: 'Academic + Personal Projects',
     description: 'Completed Python programming, implementing data structures like stacks, queues, trees, and graphs. Built automation scripts for file management.',
@@ -239,7 +240,7 @@ export const timeline = [
     type: 'skill',
   },
   {
-    year: '2024',
+    year: '2026',
     title: 'Database Engineering',
     subtitle: '4th Semester DBA Laboratory',
     description: 'Mastered MySQL through hands-on lab projects. Worked with DDL, DML, DCL, TCL commands, complex joins, stored procedures, and triggers.',
@@ -249,7 +250,7 @@ export const timeline = [
     type: 'project',
   },
   {
-    year: '2025',
+    year: '2026',
     title: 'Full-Stack Project: Car Manufacturing System',
     subtitle: 'Personal Project',
     description: 'Built a complete full-stack web application with Node.js/Express backend (30+ REST APIs), JWT auth, role-based access, and a Bootstrap 5 frontend with Chart.js dashboards.',
@@ -293,7 +294,7 @@ export const githubStats = {
   totalRepos: 8,
   totalStars: 14,
   followers: 23,
-  contributions: 247,
+  contributions: 345, // 312 commits + 33 PRs from activityData (Jan–Sep)
 }
 
 export const languageData = [
@@ -324,7 +325,7 @@ export const certifications = [
     id: 1,
     title: 'Python Programming Essentials',
     issuer: 'Coursera / University of Michigan',
-    date: 'Jun 2023',
+    date: 'Jun 2025',
     category: 'programming',
     color: '#3776ab',
     icon: '🐍',
@@ -334,7 +335,7 @@ export const certifications = [
     id: 2,
     title: 'Introduction to Web Development',
     issuer: 'freeCodeCamp',
-    date: 'Aug 2023',
+    date: 'Aug 2025',
     category: 'frontend',
     color: '#06b6d4',
     icon: '🌐',
@@ -344,7 +345,7 @@ export const certifications = [
     id: 3,
     title: 'SQL & Database Design',
     issuer: 'HackerRank',
-    date: 'Feb 2024',
+    date: 'Feb 2026',
     category: 'database',
     color: '#f59e0b',
     icon: '🗄️',
@@ -354,7 +355,7 @@ export const certifications = [
     id: 4,
     title: 'Node.js Fundamentals',
     issuer: 'Udemy / Jonas Schmedtmann',
-    date: 'Apr 2024',
+    date: 'Apr 2026',
     category: 'backend',
     color: '#22c55e',
     icon: '💚',
@@ -364,7 +365,7 @@ export const certifications = [
     id: 5,
     title: 'Git & GitHub Essentials',
     issuer: 'GitHub Skills',
-    date: 'Mar 2024',
+    date: 'Mar 2026',
     category: 'tools',
     color: '#7c3aed',
     icon: '🐙',
@@ -374,7 +375,7 @@ export const certifications = [
     id: 6,
     title: 'Responsive Web Design',
     issuer: 'freeCodeCamp',
-    date: 'Oct 2023',
+    date: 'Oct 2025',
     category: 'frontend',
     color: '#ec4899',
     icon: '📱',
@@ -396,9 +397,9 @@ export const achievements = [
 
 export const milestones = [
   { year: '2024', title: 'Started Engineering', description: 'Enrolled in B.E. Computer Science at Dr. AIT' },
-  { year: '2024', title: 'First Web Project', description: 'Built first fully responsive website using HTML, CSS & JS' },
-  { year: '2024', title: 'Python Proficiency', description: 'Completed Python with data structures and automation projects' },
-  { year: '2025', title: 'Full-Stack Milestone', description: 'Shipped Car Manufacturing System with 30+ REST APIs' },
+  { year: '2025', title: 'First Web Project', description: 'Built first fully responsive website using HTML, CSS & JS' },
+  { year: '2025', title: 'Python Proficiency', description: 'Completed Python with data structures and automation projects' },
+  { year: '2026', title: 'Full-Stack Milestone', description: 'Shipped Car Manufacturing System with 30+ REST APIs' },
   { year: '2026', title: 'Backend Journey', description: 'Actively mastering Node.js, Express.js ecosystem' },
 ]
 

@@ -12,8 +12,8 @@ pnpm-debug.log*
 .env.*.local
 
 # ── Vite / Build output ────────────────────────────────────────
-frontend/dist/
-frontend/.vite/
+dist/
+.vite/
 
 # ── OS artifacts ──────────────────────────────────────────────
 .DS_Store

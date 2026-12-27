@@ -7,15 +7,27 @@ import { useInView } from 'react-intersection-observer'
 export default function CircularProgress({ value = 0, size = 88, strokeWidth = 6, color = '#7c3aed', label, sublabel, centerContent, onClick, active }) {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.4 })
 
+  const clamped = Math.max(0, Math.min(100, value))
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
-  const offset = circumference - (value / 100) * circumference
+  const offset = circumference - (clamped / 100) * circumference
+
+  const handleKeyDown = (e) => {
+    if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault()
+      onClick(e)
+    }
+  }
 
   return (
     <div
       ref={ref}
       onClick={onClick}
-      className={`flex flex-col items-center gap-2 ${onClick ? 'cursor-pointer select-none' : ''}`}
+      onKeyDown={handleKeyDown}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      aria-pressed={onClick ? Boolean(active) : undefined}
+      className={`flex flex-col items-center gap-2 ${onClick ? 'cursor-pointer select-none rounded-xl focus-visible:outline-2 focus-visible:outline-violet-500' : ''}`}
     >
       <div className="relative transition-transform duration-300" style={{ width: size, height: size, transform: active ? 'scale(1.06)' : 'scale(1)' }}>
         {active && (

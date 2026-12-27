@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Github, ExternalLink, X, Car, MapPin, GraduationCap, Calendar, Activity, ArrowUpRight, CheckCircle2 } from 'lucide-react'
+import { Github, ExternalLink, X, Car, MapPin, GraduationCap, Calendar, ArrowUpRight, CheckCircle2 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import SectionHeader from '../ui/SectionHeader'
 import { projects } from '../../data/portfolio'
 import { staggerContainer, staggerItem, viewportOnce } from '../../utils/animations'
@@ -184,9 +185,15 @@ function ProjectCard({ project, onExpand }) {
           </a>
           <a
             href={project.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
+            target={project.demo !== '#' ? '_blank' : undefined}
+            rel={project.demo !== '#' ? 'noopener noreferrer' : undefined}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (project.demo === '#') {
+                e.preventDefault()
+                toast('Live demo coming soon — check out the source code on GitHub!', { icon: '🚧' })
+              }
+            }}
             className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold text-white transition-all"
             style={{ background: `linear-gradient(135deg, ${project.accentColor}, ${project.accentColor}99)` }}
           >
@@ -294,8 +301,14 @@ function ProjectModal({ project, onClose }) {
             </a>
             <a
               href={project.demo}
-              target="_blank"
-              rel="noopener noreferrer"
+              target={project.demo !== '#' ? '_blank' : undefined}
+              rel={project.demo !== '#' ? 'noopener noreferrer' : undefined}
+              onClick={(e) => {
+                if (project.demo === '#') {
+                  e.preventDefault()
+                  toast('Live demo coming soon — check out the source code on GitHub!', { icon: '🚧' })
+                }
+              }}
               className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white transition-all"
               style={{ background: `linear-gradient(135deg, ${project.accentColor}, ${project.accentColor}99)`, boxShadow: `0 0 24px ${project.accentColor}40` }}
             >

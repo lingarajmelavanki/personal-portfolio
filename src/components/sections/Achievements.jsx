@@ -94,7 +94,7 @@ export default function Achievements() {
                       boxShadow: '0 0 20px rgba(124,58,237,0.25)',
                     }}
                   >
-                    0{i + 1}
+                    {String(i + 1).padStart(2, '0')}
                   </div>
                   <span className="text-xs font-mono font-bold text-cyan-400 mb-1.5">{m.year}</span>
                   <h4 className="text-sm font-semibold text-slate-200 mb-1.5 flex items-center gap-1.5">

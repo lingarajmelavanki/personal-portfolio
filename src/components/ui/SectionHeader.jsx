@@ -30,7 +30,7 @@ export default function SectionHeader({ badge, title, subtitle, center = true, c
         className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-100 leading-tight"
         style={{ fontFamily: "'Space Grotesk', sans-serif" }}
       >
-        {typeof title === 'string' ? title : title}
+        {title}
       </motion.h2>
 
       {subtitle && (

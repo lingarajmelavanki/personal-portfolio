@@ -77,18 +77,22 @@ export default function Footer() {
           <div>
             <h4 className="text-xs font-mono uppercase tracking-widest text-slate-500 mb-4">Connect</h4>
             <div className="flex gap-2 mb-4">
-              {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={label}
-                  className="w-9 h-9 rounded-lg flex items-center justify-center glass hover:border-violet-500/30 transition-colors"
-                >
-                  <Icon size={15} className="text-slate-400" />
-                </a>
-              ))}
+              {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => {
+                const isExternal = href.startsWith('http')
+                return (
+                  <a
+                    key={label}
+                    href={href}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                    aria-label={label}
+                    title={label}
+                    className="w-9 h-9 rounded-lg flex items-center justify-center glass hover:border-violet-500/30 transition-colors"
+                  >
+                    <Icon size={15} className="text-slate-400" />
+                  </a>
+                )
+              })}
             </div>
             <a href={`mailto:${personalInfo.email}`} className="text-sm text-slate-500 hover:text-violet-300 transition-colors break-all">
               {personalInfo.email}

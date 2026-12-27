@@ -48,9 +48,14 @@ export default function ParticleBackground({ className = '' }) {
       mouseRef.current = { x: -1000, y: -1000 }
     }
 
+    const handleResize = () => {
+      resize()
+      initParticles()
+    }
+
     canvas.addEventListener('mousemove', handleMouseMove)
     canvas.addEventListener('mouseleave', handleMouseLeave)
-    window.addEventListener('resize', () => { resize(); initParticles() })
+    window.addEventListener('resize', handleResize)
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -114,6 +119,7 @@ export default function ParticleBackground({ className = '' }) {
       if (animRef.current) cancelAnimationFrame(animRef.current)
       canvas.removeEventListener('mousemove', handleMouseMove)
       canvas.removeEventListener('mouseleave', handleMouseLeave)
+      window.removeEventListener('resize', handleResize)
     }
   }, [])
 

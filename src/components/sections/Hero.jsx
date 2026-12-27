@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { TypeAnimation } from 'react-type-animation'
 import { Github, Linkedin, Twitter, Mail, Download, ChevronDown, ArrowRight, MapPin, Briefcase } from 'lucide-react'
+import toast from 'react-hot-toast'
 import ParticleBackground from '../effects/ParticleBackground'
 import CountUp from 'react-countup'
 import { useInView } from 'react-intersection-observer'
@@ -149,7 +150,7 @@ export default function Hero() {
               className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-full flex items-center justify-center overflow-hidden"
               style={{
                 background: 'linear-gradient(135deg, rgba(124,58,237,0.3), rgba(6,182,212,0.2), rgba(217,70,239,0.2))',
-                border: '3px solid rgba(2,2,9,1)',
+                border: '3px solid rgb(var(--canvas))',
                 zIndex: 1,
               }}
             >
@@ -263,7 +264,14 @@ export default function Hero() {
             </motion.button>
 
             <motion.a
-              href="#"
+              href={personalInfo.resumeUrl || '#'}
+              onClick={(e) => {
+                if (!personalInfo.resumeUrl) {
+                  e.preventDefault()
+                  toast('Resume PDF coming soon — feel free to reach out via email!', { icon: '📄' })
+                }
+              }}
+              download={Boolean(personalInfo.resumeUrl) || undefined}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
               className="flex items-center gap-2 px-8 py-3.5 rounded-xl font-semibold transition-all"
@@ -285,12 +293,14 @@ export default function Hero() {
             transition={{ delay: 0.9, duration: 0.6 }}
             className="flex items-center gap-3 mb-14"
           >
-            {SOCIAL_LINKS.map(({ icon: Icon, href, label, color }, i) => (
+            {SOCIAL_LINKS.map(({ icon: Icon, href, label, color }, i) => {
+              const isExternal = href.startsWith('http')
+              return (
               <motion.a
                 key={label}
                 href={href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
                 whileHover={{ scale: 1.15, y: -3 }}
                 whileTap={{ scale: 0.95 }}
                 initial={{ opacity: 0, scale: 0 }}
@@ -316,7 +326,8 @@ export default function Hero() {
               >
                 <Icon size={17} style={{ color }} />
               </motion.a>
-            ))}
+              )
+            })}
           </motion.div>
 
           {/* Stats */}

@@ -47,8 +47,8 @@ export default function TiltCard({ children, className = '', style = {}, glareCo
       style={{
         rotateX,
         rotateY,
+        transformPerspective: 1200,
         transformStyle: 'preserve-3d',
-        perspective: 1200,
         ...style,
       }}
       className={`relative ${className}`}

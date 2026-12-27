@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Terminal, Menu, X, Download, Command } from 'lucide-react'
-import { navLinks } from '../../data/portfolio'
+import { Menu, X, Download, Command } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { navLinks, personalInfo } from '../../data/portfolio'
 import { useActiveSection, useScrollY } from '../../hooks/useActiveSection'
 import ThemeToggle from '../ui/ThemeToggle'
 
@@ -18,10 +19,22 @@ export default function Navbar() {
     setMobileOpen(false)
   }
 
+  const handleResumeClick = (e) => {
+    if (!personalInfo.resumeUrl) {
+      e.preventDefault()
+      toast('Resume PDF coming soon — feel free to reach out via email!', { icon: '📄' })
+    }
+  }
+
   useEffect(() => {
-    if (mobileOpen) document.body.style.overflow = 'hidden'
-    else document.body.style.overflow = ''
-    return () => { document.body.style.overflow = '' }
+    if (!mobileOpen) return
+    const onKey = (e) => e.key === 'Escape' && setMobileOpen(false)
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
   }, [mobileOpen])
 
   return (
@@ -51,7 +64,7 @@ export default function Navbar() {
         }}
       >
         <div className="section-container">
-          <nav className="flex items-center justify-between h-16 lg:h-18">
+          <nav className="flex items-center justify-between h-16 lg:h-[4.5rem]">
             {/* Logo */}
             <motion.a
               href="#hero"
@@ -133,7 +146,9 @@ export default function Navbar() {
 
               {/* Resume button */}
               <motion.a
-                href="#"
+                href={personalInfo.resumeUrl || '#'}
+                onClick={handleResumeClick}
+                download={Boolean(personalInfo.resumeUrl) || undefined}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200"
@@ -150,6 +165,8 @@ export default function Navbar() {
               {/* Mobile menu button */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
+                aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileOpen}
                 className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors"
               >
                 {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -203,7 +220,9 @@ export default function Navbar() {
 
               <div className="mt-8 pt-6 border-t border-slate-800">
                 <a
-                  href="#"
+                  href={personalInfo.resumeUrl || '#'}
+                  onClick={handleResumeClick}
+                  download={Boolean(personalInfo.resumeUrl) || undefined}
                   className="flex items-center justify-center gap-2 w-full py-3 rounded-xl font-medium text-white text-sm"
                   style={{ background: 'linear-gradient(135deg, #7c3aed, #06b6d4)' }}
                 >
@@ -214,7 +233,7 @@ export default function Navbar() {
             </div>
 
             <div className="px-6 py-6 border-t border-slate-800">
-              <p className="text-xs text-slate-600 font-mono">lingaraj.melavanki@gmail.com</p>
+              <p className="text-xs text-slate-600 font-mono truncate">{personalInfo.email}</p>
             </div>
           </motion.div>
         )}

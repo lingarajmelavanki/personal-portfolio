@@ -24,15 +24,18 @@ function validate(form) {
   const errors = {}
   if (!form.name.trim()) errors.name = 'Please enter your name'
   else if (form.name.trim().length < 2) errors.name = 'Name is too short'
+  else if (form.name.trim().length > 80) errors.name = 'Name must be 80 characters or fewer'
 
   if (!form.email.trim()) errors.email = 'Please enter your email'
   else if (!EMAIL_REGEX.test(form.email.trim())) errors.email = 'Enter a valid email address'
 
   if (!form.subject.trim()) errors.subject = 'Please add a subject'
   else if (form.subject.trim().length < 3) errors.subject = 'Subject is too short'
+  else if (form.subject.trim().length > 120) errors.subject = 'Subject must be 120 characters or fewer'
 
   if (!form.message.trim()) errors.message = 'Please write a message'
   else if (form.message.trim().length < 10) errors.message = 'Message should be at least 10 characters'
+  else if (form.message.trim().length > 2000) errors.message = 'Message must be 2000 characters or fewer'
 
   return errors
 }
@@ -174,6 +177,7 @@ export default function Contact() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={label}
                     title={label}
                     className="w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 glass hover:scale-110"
                     onMouseEnter={(e) => {

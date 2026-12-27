@@ -46,7 +46,7 @@ function TimelineItem({ item, index }) {
         style={{ background: item.color, borderColor: 'rgb(var(--canvas))', boxShadow: `0 0 12px ${item.color}` }}
       />
 
-      <div className={`w-full sm:w-[calc(50%-2.5rem)] pl-12 sm:pl-0 ${isEven ? '' : ''}`}>
+      <div className="w-full sm:w-[calc(50%-2.5rem)] pl-12 sm:pl-0">
         <div className="glass-card rounded-2xl p-5 sm:p-6 hover:border-white/10 transition-colors">
           <div className="flex items-center gap-3 mb-2">
             <span
@@ -174,7 +174,7 @@ export default function Experience() {
                       className="h-full rounded-full"
                       style={{ background: style.color }}
                       initial={{ width: 0 }}
-                      whileInView={{ width: `${Math.max(item.progress, 3)}%` }}
+                      whileInView={{ width: `${item.progress}%` }}
                       viewport={viewportOnce}
                       transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
                     />

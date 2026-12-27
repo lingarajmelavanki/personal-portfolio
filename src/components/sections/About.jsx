@@ -13,29 +13,29 @@ const GOALS = [
 ]
 
 const ABOUT_STATS = [
-  { end: 4, suffix: 'th', label: 'Current Semester' },
-  { end: 3, suffix: '+', label: 'Years Coding' },
+  { end: 6, suffix: 'th', label: 'Current Semester' },
+  { end: 2, suffix: '+', label: 'Years Coding' },
   { end: 8, suffix: '+', label: 'Projects Built' },
   { end: 12, suffix: '+', label: 'Technologies' },
 ]
 
 const EDU_TIMELINE = [
   {
-    year: '2022',
+    year: '2024',
     title: 'Joined Dr. Ambedkar Institute of Technology',
     desc: 'Began B.E. in Computer Science. First contact with C programming and the logic that underpins everything else.',
     icon: GraduationCap,
     color: '#7c3aed',
   },
   {
-    year: '2024',
+    year: '2026',
     title: '4th Semester — DBMS & Web Foundations',
     desc: 'Deep dive into MySQL, database design, and building my first full-stack projects with Node.js & Express.',
     icon: Code2,
     color: '#06b6d4',
   },
   {
-    year: '2026',
+    year: '2028',
     title: 'B.E. Graduation (Expected)',
     desc: 'Targeting a backend-focused full stack developer role, with a portfolio of shipped, working products.',
     icon: Sparkles,
@@ -53,7 +53,7 @@ const CODE_LINES = [
   { indent: 1, content: [{ t: 'education', c: 'key' }, { t: ': {', c: 'punc' }] },
   { indent: 2, content: [{ t: 'degree', c: 'key' }, { t: ': ', c: 'punc' }, { t: "'B.E. Computer Science'", c: 'str' }, { t: ',', c: 'punc' }] },
   { indent: 2, content: [{ t: 'college', c: 'key' }, { t: ': ', c: 'punc' }, { t: "'Dr. Ambedkar Institute of Tech'", c: 'str' }, { t: ',', c: 'punc' }] },
-  { indent: 2, content: [{ t: 'semester', c: 'key' }, { t: ': ', c: 'punc' }, { t: '4', c: 'num' }, { t: ',', c: 'punc' }] },
+  { indent: 2, content: [{ t: 'semester', c: 'key' }, { t: ': ', c: 'punc' }, { t: '6', c: 'num' }, { t: ',', c: 'punc' }] },
   { indent: 2, content: [{ t: 'location', c: 'key' }, { t: ': ', c: 'punc' }, { t: "'Karnataka, India'", c: 'str' }] },
   { indent: 1, content: [{ t: '},', c: 'punc' }] },
   { indent: 1, content: [{ t: '', c: 'punc' }] },
@@ -184,7 +184,7 @@ export default function About() {
               <p className="text-slate-400 leading-relaxed mb-4">
                 I&apos;m a B.E. Computer Science student at{' '}
                 <span className="text-slate-200 font-medium">Dr. Ambedkar Institute of Technology</span>, Karnataka —
-                currently in my 4th semester. I spend most of my time building full-stack web applications,
+                currently in my 6th semester. I spend most of my time building full-stack web applications,
                 breaking them, and figuring out why.
               </p>
               <p className="text-slate-400 leading-relaxed">

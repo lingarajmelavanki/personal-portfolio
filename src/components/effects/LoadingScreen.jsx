@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
 
 const LOAD_STEPS = [
   'Initializing system...',
@@ -12,20 +12,14 @@ const LOAD_STEPS = [
 export default function LoadingScreen({ onComplete }) {
   const [progress, setProgress] = useState(0)
   const [step, setStep] = useState(0)
-  const [exiting, setExiting] = useState(false)
+  const doneRef = useRef(false)
+  const finishTimerRef = useRef(null)
 
   useEffect(() => {
     const interval = setInterval(() => {
       setProgress((prev) => {
-        const next = prev + Math.random() * 18 + 4
-        if (next >= 100) {
-          clearInterval(interval)
-          setTimeout(() => {
-            setExiting(true)
-            setTimeout(onComplete, 800)
-          }, 400)
-          return 100
-        }
+        const next = Math.min(100, prev + Math.random() * 18 + 4)
+        if (next >= 100) clearInterval(interval)
         return next
       })
     }, 180)
@@ -37,17 +31,25 @@ export default function LoadingScreen({ onComplete }) {
     return () => {
       clearInterval(interval)
       clearInterval(stepInterval)
+      if (finishTimerRef.current) clearTimeout(finishTimerRef.current)
     }
-  }, [onComplete])
+  }, [])
+
+  useEffect(() => {
+    if (progress >= 100 && !doneRef.current) {
+      doneRef.current = true
+      finishTimerRef.current = setTimeout(() => {
+        onComplete()
+      }, 450)
+    }
+  }, [progress, onComplete])
 
   return (
-    <AnimatePresence>
-      {!exiting && (
-        <motion.div
-          className="fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-space-950"
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
+    <motion.div
+      className="fixed inset-0 z-[10000] flex flex-col items-center justify-center bg-space-950"
+      exit={{ opacity: 0, scale: 1.05 }}
+      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+    >
           {/* Grid background */}
           <div className="absolute inset-0 grid-pattern opacity-40" />
 
@@ -144,8 +146,6 @@ export default function LoadingScreen({ onComplete }) {
           <div className="absolute bottom-8 right-8 text-xs text-slate-700 font-mono">
             Dr. AIT • Karnataka
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    </motion.div>
   )
 }
