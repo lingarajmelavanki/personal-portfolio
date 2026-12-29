@@ -389,7 +389,7 @@ export const certifications = [
 export const achievements = [
   { label: 'Projects Built', value: 8, suffix: '+', icon: '🚀', color: '#7c3aed' },
   { label: 'Technologies', value: 12, suffix: '+', icon: '⚡', color: '#06b6d4' },
-  { label: 'GitHub Commits', value: 312, suffix: '+', icon: '💾', color: '#22c55e' },
+  { label: 'GitHub Commits', value: 158, suffix: '+', icon: '💾', color: '#22c55e' },
   { label: 'Cups of Coffee', value: 500, suffix: '+', icon: '☕', color: '#f59e0b' },
   { label: 'Hours Coded', value: 800, suffix: '+', icon: '⏱️', color: '#ec4899' },
   { label: 'Problems Solved', value: 120, suffix: '+', icon: '🧩', color: '#d946ef' },
