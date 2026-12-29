@@ -12,7 +12,7 @@ export const personalInfo = {
   degree: 'Bachelor of Engineering (B.E.)',
   college: 'Dr. Ambedkar Institute of Technology',
   collegeShort: 'Dr. AIT',
-  location: 'Karnataka, India',
+  location: 'Bengaluru,Karnataka',
   locationShort: 'Bengaluru, KA',
   email: 'lingarajmelavanki@gmail.com',
   github: 'https://github.com/lingarajmelavanki',
