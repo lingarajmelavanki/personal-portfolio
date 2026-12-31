@@ -197,7 +197,21 @@ export default function Contact() {
               {errors.message && <p className="mt-1 text-[13px] text-accent">{errors.message}</p>}
             </div>
 
-            {apiError && <p className="text-[14px] text-accent">{apiError}</p>}
+            {apiError && (
+              <p className="text-[14px] text-accent">
+                {apiError}{' '}
+                <a
+                  href={`mailto:${personalInfo.email}?subject=${encodeURIComponent(
+                    form.subject || 'Hello from your portfolio'
+                  )}&body=${encodeURIComponent(
+                    form.message ? `${form.message}\n\n— ${form.name || ''}` : ''
+                  )}`}
+                  className="underline text-ink hover:text-accent transition-colors"
+                >
+                  Open in email app
+                </a>
+              </p>
+            )}
 
             <div className="pt-2">
               <ActionButton
