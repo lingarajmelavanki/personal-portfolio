@@ -1,25 +1,36 @@
 import nodemailer from 'nodemailer'
+import { CONTACT_LIMITS, escapeHtml, validateContactForm } from '../src/utils/validation.js'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Best-effort per-IP rate limiting for warm serverless instances
+const RATE_WINDOW_MS = 60 * 60 * 1000 // 1 hour
+const RATE_MAX_REQUESTS = 5
+const ipBuckets = new Map()
+
+function isRateLimited(ip) {
+  const now = Date.now()
+  const entry = ipBuckets.get(ip)
+  if (!entry || now - entry.windowStart > RATE_WINDOW_MS) {
+    ipBuckets.set(ip, { windowStart: now, count: 1 })
+    return false
+  }
+  if (entry.count >= RATE_MAX_REQUESTS) {
+    return true
+  }
+  entry.count += 1
+  return false
+}
+
+function getClientIp(request) {
+  const forwarded = request.headers.get('x-forwarded-for')
+  if (forwarded) return forwarded.split(',')[0].trim()
+  return request.headers.get('x-real-ip') || 'unknown'
+}
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json' },
   })
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
-
-function stripHeaderBreaks(value) {
-  return String(value).replace(/[\r\n]+/g, ' ').trim()
 }
 
 function buildEmailHtml({ name, email, subject, message }) {
@@ -36,7 +47,7 @@ function buildEmailHtml({ name, email, subject, message }) {
     <p style="margin:0 0 20px;font-size:15px;color:#f4f1ea">${escapeHtml(subject)}</p>
     <p style="margin:0 0 8px;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#a6a095">Message</p>
     <div style="background:#0f0f0e;border:1px solid rgba(244,241,234,0.14);padding:16px;font-size:14px;line-height:1.6;white-space:pre-wrap;color:#f4f1ea">${escapeHtml(message)}</div>
-    <p style="margin:24px 0 0;font-size:11px;color:#a6a095">Sent via lingaraj.dev · ${new Date().toUTCString()}</p>
+    <p style="margin:24px 0 0;font-size:11px;color:#a6a095">Sent via personal-portfolio-seven-ochre-10.vercel.app · ${new Date().toUTCString()}</p>
   </div>
 </body>
 </html>`
@@ -50,22 +61,31 @@ export async function POST(request) {
     return json({ success: false, message: 'Invalid request body.' }, 400)
   }
 
-  const name = stripHeaderBreaks(body?.name ?? '')
-  const email = String(body?.email ?? '').trim()
-  const subject = stripHeaderBreaks(body?.subject ?? '')
-  const message = String(body?.message ?? '').trim()
+  // Honeypot spam protection — reject quietly without sending mail
+  if (body?.website && String(body.website).trim().length > 0) {
+    return json({ success: false, message: 'Submission rejected.' }, 400)
+  }
 
-  if (name.length < 2 || name.length > 80) {
-    return json({ success: false, message: 'Name must be 2–80 characters.', field: 'name' }, 422)
+  // Timing-based bot check when provided by the client form
+  if (typeof body?.formLoadedAt === 'number') {
+    const elapsed = Date.now() - body.formLoadedAt
+    if (elapsed >= 0 && elapsed < CONTACT_LIMITS.minSubmitMs) {
+      return json({ success: false, message: 'Please wait a moment before submitting.' }, 429)
+    }
   }
-  if (!EMAIL_REGEX.test(email)) {
-    return json({ success: false, message: 'Enter a valid email address.', field: 'email' }, 422)
+
+  const clientIp = getClientIp(request)
+  if (clientIp !== 'unknown' && isRateLimited(clientIp)) {
+    return json(
+      { success: false, message: 'Too many messages sent. Please wait an hour and try again.' },
+      429
+    )
   }
-  if (subject.length < 3 || subject.length > 120) {
-    return json({ success: false, message: 'Subject must be 3–120 characters.', field: 'subject' }, 422)
-  }
-  if (message.length < 10 || message.length > 2000) {
-    return json({ success: false, message: 'Message must be 10–2000 characters.', field: 'message' }, 422)
+
+  const { valid, errors, sanitized } = validateContactForm(body)
+  if (!valid) {
+    const firstField = Object.keys(errors)[0]
+    return json({ success: false, message: errors[firstField], field: firstField }, 422)
   }
 
   const smtpUser = process.env.SMTP_USER
@@ -96,10 +116,10 @@ export async function POST(request) {
     await transporter.sendMail({
       from: `"Portfolio Contact" <${smtpUser}>`,
       to: process.env.CONTACT_EMAIL || smtpUser,
-      replyTo: email,
-      subject: `[Portfolio] ${subject}`,
-      text: `From: ${name} <${email}>\n\n${message}`,
-      html: buildEmailHtml({ name, email, subject, message }),
+      replyTo: sanitized.email,
+      subject: `[Portfolio] ${sanitized.subject}`,
+      text: `From: ${sanitized.name} <${sanitized.email}>\n\n${sanitized.message}`,
+      html: buildEmailHtml(sanitized),
     })
 
     return json({ success: true, message: 'Your message was sent successfully.' }, 200)

@@ -37,6 +37,7 @@ export function useGitHubData() {
         repoMap[r.name] = {
           stars: r.stargazers_count || 0,
           language: r.language,
+          description: r.description,
           pushedAt: r.pushed_at,
           url: r.html_url,
           homepage: r.homepage,

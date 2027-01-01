@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowUpRight, Copy, CornerDownLeft, Search, SunMoon } from 'lucide-react'
 import { navLinks, personalInfo, projects } from '../data/portfolio'
 
-export default function CommandPalette({ onToggleTheme }) {
+export default function CommandPalette({ onToggleTheme, onOpenTerminal }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -42,6 +42,14 @@ export default function CommandPalette({ onToggleTheme }) {
       })),
       {
         group: 'Actions',
+        label: 'Open Interactive Terminal',
+        action: () => {
+          close()
+          onOpenTerminal?.()
+        },
+      },
+      {
+        group: 'Actions',
         label: 'Toggle Night / Day Mode',
         icon: SunMoon,
         action: () => {
@@ -61,7 +69,7 @@ export default function CommandPalette({ onToggleTheme }) {
         },
       },
     ],
-    [scrollTo, onToggleTheme, close, copied]
+    [scrollTo, onToggleTheme, onOpenTerminal, close, copied]
   )
 
   const filtered = useMemo(() => {

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, Moon, Sun, X, Command } from 'lucide-react'
+import { Menu, Moon, Sun, Terminal, X, Command } from 'lucide-react'
 import { navLinks, personalInfo } from '../data/portfolio'
 
-export default function Navbar({ isDay, scrollProgress, onToggleTheme }) {
+export default function Navbar({ isDay, scrollProgress, onToggleTheme, onOpenTerminal }) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -55,12 +55,12 @@ export default function Navbar({ isDay, scrollProgress, onToggleTheme }) {
           </a>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-4" aria-label="Primary">
+          <nav className="hidden lg:flex items-center gap-3" aria-label="Primary">
             {navLinks.map((link) => (
               <button
                 key={link.href}
                 onClick={() => jumpTo(link.href)}
-                className="link-rule text-ui font-medium text-muted hover:text-ink"
+                className="link-rule text-[14px] font-medium text-muted hover:text-ink"
               >
                 {link.label}
               </button>
@@ -68,9 +68,21 @@ export default function Navbar({ isDay, scrollProgress, onToggleTheme }) {
           </nav>
 
           {/* Controls */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Terminal button */}
+            <button
+              type="button"
+              onClick={onOpenTerminal}
+              title="Open interactive terminal"
+              aria-label="Open interactive terminal"
+              className="w-[40px] h-[40px] rounded-full border border-line flex items-center justify-center text-ink hover:border-accent hover:text-accent active:scale-90 transition-all"
+            >
+              <Terminal size={15} />
+            </button>
+
             {/* Command palette button */}
             <button
+              type="button"
               onClick={() => window.dispatchEvent(new Event('toggle-command-palette'))}
               className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-full border border-line text-[13px] font-medium text-muted hover:text-ink hover:border-line-strong active:scale-95 transition-all"
               aria-label="Open command palette"
@@ -91,10 +103,11 @@ export default function Navbar({ isDay, scrollProgress, onToggleTheme }) {
 
             {/* Mobile drawer trigger */}
             <button
+              type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
-              className="md:hidden w-[40px] h-[40px] rounded-full border border-line flex items-center justify-center text-ink active:scale-90 transition-transform"
+              className="lg:hidden w-[40px] h-[40px] rounded-full border border-line flex items-center justify-center text-ink active:scale-90 transition-transform"
             >
               {mobileOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -118,18 +131,18 @@ export default function Navbar({ isDay, scrollProgress, onToggleTheme }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 md:hidden flex flex-col justify-between px-3 py-12"
+            className="fixed inset-0 z-40 lg:hidden flex flex-col justify-between px-3 py-12"
             style={{ backgroundColor: 'var(--bg)' }}
           >
-            <nav className="flex flex-col gap-3 mt-4" aria-label="Mobile">
+            <nav className="flex flex-col gap-2 mt-4" aria-label="Mobile">
               {navLinks.map((link, i) => (
                 <motion.button
                   key={link.href}
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 }}
+                  transition={{ delay: i * 0.04 }}
                   onClick={() => jumpTo(link.href)}
-                  className="text-left font-serif italic text-[48px] leading-tight text-ink hover:text-accent transition-colors rule-b pb-2"
+                  className="text-left font-serif italic text-[38px] sm:text-[48px] leading-tight text-ink hover:text-accent transition-colors rule-b pb-1"
                 >
                   {link.label}
                 </motion.button>

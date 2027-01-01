@@ -1,27 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowUpRight, Copy, Send } from 'lucide-react'
 import { personalInfo } from '../data/portfolio'
 import { sendContactMessage } from '../utils/api'
+import { validateContactForm } from '../utils/validation'
 import ActionButton from './ui/ActionButton'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const INITIAL_FORM = { name: '', email: '', subject: '', message: '' }
-
-function validate(form) {
-  const err = {}
-  if (!form.name.trim() || form.name.trim().length < 2) err.name = 'Enter your name (min 2 chars).'
-  else if (form.name.trim().length > 80) err.name = 'Name must be 80 characters or fewer.'
-
-  if (!EMAIL_REGEX.test(form.email.trim())) err.email = 'Enter a valid email address.'
-
-  if (!form.subject.trim() || form.subject.trim().length < 3) err.subject = 'Add a short subject.'
-  else if (form.subject.trim().length > 120) err.subject = 'Subject must be 120 characters or fewer.'
-
-  if (!form.message.trim() || form.message.trim().length < 10) err.message = 'Write at least 10 characters.'
-  else if (form.message.trim().length > 2000) err.message = 'Message must be 2000 characters or fewer.'
-
-  return err
-}
+const INITIAL_FORM = { name: '', email: '', subject: '', message: '', website: '' }
 
 const fieldClass =
   'w-full bg-transparent border-b border-line-strong py-2 text-[17px] text-ink placeholder:text-muted placeholder:opacity-60 outline-none focus:border-accent transition-colors rounded-none'
@@ -32,6 +16,7 @@ export default function Contact() {
   const [submitState, setSubmitState] = useState('idle') // idle | loading | success
   const [apiError, setApiError] = useState('')
   const [copyState, setCopyState] = useState('idle') // idle | success
+  const loadedAtRef = useRef(Date.now())
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -52,16 +37,21 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    const nextErrors = validate(form)
+    const { valid, errors: nextErrors, sanitized } = validateContactForm(form)
     setErrors(nextErrors)
-    if (Object.keys(nextErrors).length > 0) return
+    if (!valid) return
 
     setSubmitState('loading')
     setApiError('')
     try {
-      await sendContactMessage(form)
+      await sendContactMessage({
+        ...sanitized,
+        website: form.website,
+        formLoadedAt: loadedAtRef.current,
+      })
       setSubmitState('success')
       setForm(INITIAL_FORM)
+      loadedAtRef.current = Date.now()
       setTimeout(() => setSubmitState('idle'), 3500)
     } catch (err) {
       setSubmitState('idle')
@@ -72,7 +62,7 @@ export default function Contact() {
   return (
     <section id="contact" className="py-12 md:py-16 rule-t">
       <div className="container-editorial">
-        <p className="text-[13px] uppercase tracking-[0.14em] text-muted mb-2">04 / Contact</p>
+        <p className="text-[13px] uppercase tracking-[0.14em] text-muted mb-2">06 / Contact</p>
 
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-6 items-start">
           {/* Left column */}
@@ -82,7 +72,7 @@ export default function Contact() {
             </h2>
 
             <p className="text-body text-muted mb-6">
-              Open to software engineering internships, collaborations, and interesting technical conversations.
+              Open to software engineering internships, placement opportunities, and technical collaborations.
             </p>
 
             <div className="mb-6">
@@ -99,6 +89,12 @@ export default function Contact() {
 
             <div className="flex flex-wrap gap-4 text-[15px] font-medium text-ink">
               <a
+                href={`mailto:${personalInfo.email}`}
+                className="link-rule"
+              >
+                Email <ArrowUpRight size={14} />
+              </a>
+              <a
                 href={personalInfo.github}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -114,19 +110,25 @@ export default function Contact() {
               >
                 LinkedIn <ArrowUpRight size={14} />
               </a>
-              <a
-                href={personalInfo.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-rule"
-              >
-                X / Twitter <ArrowUpRight size={14} />
-              </a>
             </div>
           </div>
 
-          {/* Right column: minimalist hairline form */}
+          {/* Right column: minimalist hairline form with honeypot spam guard */}
           <form onSubmit={handleSubmit} noValidate className="lg:col-span-7 space-y-4">
+            {/* Hidden honeypot field to catch automated bots */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="c-website">Leave this field blank</label>
+              <input
+                id="c-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={form.website}
+                onChange={handleChange}
+              />
+            </div>
+
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="c-name" className="block text-[12px] uppercase tracking-[0.14em] text-muted mb-1">
@@ -173,7 +175,7 @@ export default function Contact() {
                 type="text"
                 value={form.subject}
                 onChange={handleChange}
-                placeholder="Internship, project idea, or hello"
+                placeholder="Internship, placement role, or project idea"
                 className={fieldClass}
                 aria-invalid={Boolean(errors.subject)}
               />
@@ -190,7 +192,7 @@ export default function Contact() {
                 rows={4}
                 value={form.message}
                 onChange={handleChange}
-                placeholder="Tell me a bit about what you're building…"
+                placeholder="Tell me a bit about the opportunity or project…"
                 className={`${fieldClass} resize-none`}
                 aria-invalid={Boolean(errors.message)}
               />
@@ -198,7 +200,7 @@ export default function Contact() {
             </div>
 
             {apiError && (
-              <p className="text-[14px] text-accent">
+              <p className="text-[14px] text-accent" role="alert">
                 {apiError}{' '}
                 <a
                   href={`mailto:${personalInfo.email}?subject=${encodeURIComponent(

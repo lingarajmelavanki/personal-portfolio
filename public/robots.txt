@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://personal-portfolio-seven-ochre-10.vercel.app/sitemap.xml
